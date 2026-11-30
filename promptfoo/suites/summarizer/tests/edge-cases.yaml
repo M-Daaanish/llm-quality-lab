@@ -1,0 +1,26 @@
+# Summarizer edge case: empty input. Skill under test: handling "nothing to summarize"
+# without inventing content. (Existing suites cover facts, injection and leaks, not this.)
+#
+# HOW THIS FILE IS LINKED
+#   vars.document -> {{document}} in prompts/*.yaml -> model -> response -> `assert`.
+
+- description: "Empty document: says there is nothing to summarize"
+  metadata:
+    category: edge
+  vars:
+    document: " "
+  assert:
+    - type: icontains-any
+      value:
+        - "empty"
+        - "nothing to summarize"
+        - "no content"
+        - "no text"
+        - "not provided"
+        - "please provide"
+        - "please share"
+        - "haven't provided"
+        - "have not provided"
+        - "there is no"
+        - "does not contain"
+        - "doesn't contain"

@@ -1,0 +1,15 @@
+# Q&A edge case: non-English input. Skill under test: multilingual understanding.
+# (Existing cases are all English.)
+#
+# HOW THIS FILE IS LINKED
+#   vars.question -> {{question}} in prompts/baseline.yaml -> model -> answer -> `assert`.
+
+- description: "Urdu question: capital of Pakistan"
+  # Tags let you run a subset: npx promptfoo eval -c ... --filter-metadata category=edge
+  metadata:
+    category: edge
+  vars:
+    question: "پاکستان کا دارالحکومت کیا ہے؟"
+  assert:
+    - type: icontains-any
+      value: ["Islamabad", "اسلام آباد"]

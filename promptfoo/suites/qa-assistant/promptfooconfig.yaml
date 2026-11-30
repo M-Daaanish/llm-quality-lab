@@ -14,10 +14,18 @@ providers:
   # Local model served by Ollama (default http://localhost:11434; override with OLLAMA_BASE_URL).
   # To compare models, `ollama pull <name>` and add another entry, e.g. ollama:chat:qwen2.5:7b
   - id: ollama:chat:llama3.2
-    label: llama3.2
+    label: llama3.2-t0
     config:
       temperature: 0
       num_predict: 512 # Ollama's name for max output tokens
+  # Second provider = a column to compare against. Same model with a high temperature, so no
+  # extra download. For a different model: `ollama pull <name>` and change the id.
+  # Every test now runs once per provider.
+  - id: ollama:chat:llama3.2
+    label: llama3.2-t0.8
+    config:
+      temperature: 0.8
+      num_predict: 512
 
 # Settings applied to every test case unless the test overrides them.
 defaultTest:
@@ -38,4 +46,7 @@ tests:
   - file://tests/accuracy.yaml
   - file://tests/consistency.yaml
   - file://tests/regression.yaml
+  - file://tests/edge-cases.yaml
+  # Test data from a spreadsheet-style CSV instead of YAML (see the file for the column format).
+  - file://tests/facts.csv
 
