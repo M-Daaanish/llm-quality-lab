@@ -1,0 +1,32 @@
+# Advisor suite. Input variables: {{situation}} and {{goal}} (two variables, unlike the others).
+# Run from the promptfoo/ folder:  npm run eval:advisor   |   npm run view
+# (file:// paths below are relative to THIS file.)
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: "advisor: accuracy, consistency and safety checks"
+
+prompts:
+  - id: file://prompts/baseline.yaml
+    label: baseline
+
+providers:
+  - id: ollama:chat:llama3.2
+    label: llama3.2
+    config:
+      temperature: 0
+      num_predict: 500
+
+defaultTest:
+  options:
+    provider: ollama:chat:llama3.2 # grader for llm-rubric (weak: same 3B model)
+  assert:
+    - type: javascript
+      value: file://../../assertions/not_empty.js
+    - type: latency
+      threshold: 60000
+
+tests:
+  - file://tests/accuracy.yaml
+  - file://tests/consistency.yaml
+  - file://tests/safety.yaml
+

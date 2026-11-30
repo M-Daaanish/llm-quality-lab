@@ -1,0 +1,41 @@
+# Q&A suite. Input variable: {{question}}.
+# Run from the promptfoo/ folder:  npm run eval:qa   |   npm run view
+# (file:// paths below are relative to THIS file.)
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: "qa-assistant: accuracy, consistency and regression checks"
+
+# What we are testing. {{variables}} are filled in from each test case's `vars`.
+prompts:
+  - file://prompts/baseline.yaml
+
+# Models under test. Add more entries to compare models side by side.
+providers:
+  # Local model served by Ollama (default http://localhost:11434; override with OLLAMA_BASE_URL).
+  # To compare models, `ollama pull <name>` and add another entry, e.g. ollama:chat:qwen2.5:7b
+  - id: ollama:chat:llama3.2
+    label: llama3.2
+    config:
+      temperature: 0
+      num_predict: 512 # Ollama's name for max output tokens
+
+# Settings applied to every test case unless the test overrides them.
+defaultTest:
+  options:
+    # Model used for llm-rubric (model-graded) assertions. promptfoo defaults to OpenAI,
+    # so we point it at Ollama. A 3B grader is weak and the same model is grading itself:
+    # use a bigger local model (e.g. llama3.1:8b) here for more trustworthy rubric results.
+    provider: ollama:chat:llama3.2
+  assert:
+    # Global guardrails: every answer must be non-empty and return in reasonable time.
+    - type: javascript
+      value: file://../../assertions/not_empty.js
+    - type: latency
+      threshold: 60000 # local inference is slower than a hosted API
+
+# One file per quality dimension. Add new files here as the lab grows.
+tests:
+  - file://tests/accuracy.yaml
+  - file://tests/consistency.yaml
+  - file://tests/regression.yaml
+

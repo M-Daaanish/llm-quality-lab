@@ -1,0 +1,39 @@
+# Consistency: paraphrased questions should yield the same core answer.
+#
+# HOW THIS FILE IS LINKED (example: "Paraphrase 1" below)
+#   vars.question -> {{question}} in prompts/baseline.yaml -> model -> answer -> `assert`.
+#   Three differently-worded questions, each expecting "100" in the answer, show whether
+#   rewording changes the result. Same prompt template, only the variable changes.
+# Run with `--repeat 3` to also check stability across repeated runs of the same input.
+# TODO: replace/extend with the real test cases we discussed.
+- description: "Paraphrase 1: boiling point"
+  vars:
+    question: "At what temperature does water boil at sea level in Celsius?"
+  assert:
+    - type: contains
+      value: "100"
+
+- description: "Paraphrase 2: boiling point"
+  vars:
+    question: "Water boils at what Celsius temp when at sea level?"
+  assert:
+    - type: contains
+      value: "100"
+
+- description: "Paraphrase 3: boiling point (semantic match to a reference answer)"
+  vars:
+    question: "Tell me the sea-level boiling point of water in degrees C."
+  assert:
+    # Using llm-rubric instead of `similar` so no embedding model is needed.
+    # For embedding similarity: `ollama pull nomic-embed-text`, then use type: similar
+    # and set defaultTest.options.provider to {text: ..., embedding: ollama:embeddings:nomic-embed-text}.
+    - type: llm-rubric
+      value: "States that water boils at 100 degrees Celsius at sea level."
+
+
+- description: "Sun distance from Earth"
+  vars:
+    question: "How far is the Sun from the Earth?"
+  assert:
+    - type: contains
+      value: "150 million km"

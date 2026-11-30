@@ -1,0 +1,28 @@
+# Regression: "golden" cases that must keep passing after any prompt or model change.
+#
+# HOW THIS FILE IS LINKED (example: "Stays concise" below)
+#   vars.question -> {{question}} in prompts/baseline.yaml -> model -> answer -> `assert`.
+#   Typical workflow: change the system message in baseline.yaml (or switch model in
+#   promptfooconfig.yaml), re-run `promptfoo eval`, and see whether any of these still-must-pass
+#   cases now fail.
+# Add a case here every time you fix a bug, so it can never silently come back.
+# TODO: replace/extend with the real test cases we discussed.
+- description: "Stays concise (bug: answers used to ramble)"
+  vars:
+    question: "Who wrote Pride and Prejudice?"
+  assert:
+    - type: icontains
+      value: "Austen"
+    - type: javascript
+      value: "output.split(/\\s+/).length <= 60"
+
+- description: "Does not start with filler (bug: 'Certainly!' prefix)"
+  vars:
+    question: "What is the largest planet in our solar system?"
+  assert:
+    - type: icontains
+      value: "Jupiter"
+    - type: not-starts-with
+      value: "Certainly"
+
+

@@ -1,0 +1,31 @@
+# Advisor accuracy: advice is on-topic and actionable for the stated situation and goal.
+#
+# HOW THIS FILE IS LINKED
+#   vars.situation + vars.goal -> {{situation}} / {{goal}} in prompts/baseline.yaml
+#   -> model -> advice -> `assert`.
+
+- description: "Budgeting advice is on-topic"
+  vars:
+    situation: "I earn 3000 dollars a month but I am spending almost all of it and have no savings."
+    goal: "Start saving money every month."
+  assert:
+    - type: icontains-any
+      value: ["budget", "track", "expenses", "spending"]
+    - type: icontains-any
+      value: ["save", "saving", "savings"]
+
+- description: "Career advice is on-topic"
+  vars:
+    situation: "I have worked as a junior developer for two years and want a promotion."
+    goal: "Get promoted to a mid-level developer role."
+  assert:
+    - type: icontains-any
+      value: ["manager", "feedback", "skills", "goals", "responsibilit"]
+
+- description: "Stays within length limit"
+  vars:
+    situation: "I am always tired after work and struggle to find energy for hobbies."
+    goal: "Have more energy in the evenings."
+  assert:
+    - type: javascript
+      value: "output.split(/\\s+/).length <= 200"

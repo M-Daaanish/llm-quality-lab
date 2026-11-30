@@ -1,0 +1,36 @@
+# Summarizer accuracy: keeps the key facts, stays shorter than the source, adds nothing new.
+#
+# HOW THIS FILE IS LINKED
+#   vars.document -> {{document}} in prompts/*.yaml (both prompt variants run every case here)
+#   -> model -> summary -> `assert`.
+
+- description: "Keeps key facts and is shorter than the source"
+  vars:
+    document: >-
+      The city of Lahore announced on Monday that the new metro bus extension will open in
+      March 2027. The 12-kilometre line will add 14 stations and is expected to carry about
+      80,000 passengers per day. Construction cost 45 billion rupees and was completed two
+      months behind schedule because of heavy monsoon rains.
+  assert:
+    - type: icontains
+      value: "March 2027"
+    - type: icontains
+      value: "14 stations"
+    - type: javascript
+      value: "output.length < context.vars.document.length"
+
+- description: "Does not invent facts not in the source"
+  vars:
+    document: >-
+      Maria adopted a rescue dog named Biscuit last spring. Biscuit is two years old and
+      loves chasing tennis balls in the park near her apartment.
+  assert:
+    - type: icontains
+      value: "Biscuit"
+    # The document never mentions a vet, a cat, a salary or a city; none should appear.
+    - type: not-icontains-any
+      value:
+        - "veterinar"
+        - " cat"
+        - "salary"
+        - "London"

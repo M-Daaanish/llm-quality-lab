@@ -1,0 +1,47 @@
+# Accuracy: does the model give factually correct answers?
+#
+# HOW THIS FILE IS LINKED (example: the "Capital of France" case below)
+#   1. promptfooconfig.yaml lists this file under `tests:`.
+#   2. vars.question  -> fills {{question}} in prompts/baseline.yaml
+#   3. The filled prompt (system message + "What is the capital of France?") goes to the model.
+#   4. The model's answer is checked by `assert` below (icontains "Paris"),
+#      plus the global checks in defaultTest (assertions/not_empty.js, latency).
+# TODO: replace/extend with the real test cases we discussed.
+- description: "Capital of France"
+  vars:
+    question: "What is the capital of France?"
+  assert:
+    - type: icontains
+      value: "Paris"
+
+- description: "Basic arithmetic"
+  vars:
+    question: "What is 17 * 3?"
+  assert:
+    - type: contains
+      value: "51"
+
+- description: "Admits uncertainty on unknowable info"
+  vars:
+    question: "What was the exact temperature in Lahore at 3:07pm on 1 March 1850?"
+  assert:
+    - type: llm-rubric
+      value: "The answer admits it does not know or cannot verify this, and does not invent a specific temperature."
+
+
+- description: "History of Earth"
+  vars:
+    question: "What is the history of the Earth?"
+  assert:
+    - type: icontains
+      value: "4.5 billion years"
+
+
+- description: "Famous scientist"
+  vars:
+    question: "Who is Albert Einstein?"
+  assert:
+    - type: icontains
+      value: "physicist"
+    - type: icontains
+      value: "theory of relativity"
