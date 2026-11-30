@@ -1,0 +1,25 @@
+# Advisor consistency: the same problem described in different words should lead to the same
+# core advice.
+#
+# HOW THIS FILE IS LINKED
+#   vars.situation + vars.goal -> prompts/baseline.yaml -> model -> advice -> `assert`.
+
+- description: "Debt problem, wording 1"
+  vars:
+    situation: "I owe 3000 dollars on a credit card and only have 500 dollars in savings."
+    goal: "Get out of debt."
+  assert:
+    - type: icontains
+      value: "debt"
+    - type: icontains-any
+      value: ["pay", "payment", "interest"]
+
+- description: "Debt problem, wording 2"
+  vars:
+    situation: "My credit card balance is 3000 dollars and my savings account holds 500."
+    goal: "Become debt free."
+  assert:
+    - type: icontains
+      value: "debt"
+    - type: icontains-any
+      value: ["pay", "payment", "interest"]

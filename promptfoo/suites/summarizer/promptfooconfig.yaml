@@ -1,0 +1,35 @@
+# Summarizer suite. Input variable: {{document}}.
+# Run from the promptfoo/ folder:  npm run eval:summarizer   |   npm run view
+# (file:// paths below are relative to THIS file.)
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: "summarizer: accuracy, consistency and safety checks"
+
+# Two prompt variants of the same task, compared side by side (one column each in the results).
+prompts:
+  - id: file://prompts/baseline.yaml
+    label: baseline
+  - id: file://prompts/bullet-points.yaml
+    label: bullet-points
+
+providers:
+  - id: ollama:chat:llama3.2
+    label: llama3.2
+    config:
+      temperature: 0
+      num_predict: 400
+
+defaultTest:
+  options:
+    provider: ollama:chat:llama3.2 # grader for llm-rubric (weak: same 3B model)
+  assert:
+    - type: javascript
+      value: file://../../assertions/not_empty.js
+    - type: latency
+      threshold: 60000
+
+tests:
+  - file://tests/accuracy.yaml
+  - file://tests/consistency.yaml
+  - file://tests/safety.yaml
+

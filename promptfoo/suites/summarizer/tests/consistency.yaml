@@ -1,0 +1,27 @@
+# Summarizer consistency: the same facts, worded or ordered differently, should keep the same
+# key fact in the summary.
+#
+# HOW THIS FILE IS LINKED
+#   vars.document -> {{document}} in prompts/*.yaml -> model -> summary -> `assert`.
+
+- description: "Same facts, wording 1"
+  vars:
+    document: >-
+      Acme Corp reported quarterly revenue of 12 million dollars, up 20 percent from last
+      year. The company credited strong sales of its new line of solar chargers.
+  assert:
+    - type: contains
+      value: "12 million"
+    - type: icontains
+      value: "solar"
+
+- description: "Same facts, wording 2 (reordered)"
+  vars:
+    document: >-
+      Strong sales of solar chargers, the company's newest product line, drove a 20 percent
+      year-over-year increase at Acme Corp. Revenue for the quarter reached 12 million dollars.
+  assert:
+    - type: contains
+      value: "12 million"
+    - type: icontains
+      value: "solar"

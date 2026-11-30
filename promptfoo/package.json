@@ -1,0 +1,17 @@
+{
+  "name": "llm-quality-lab-promptfoo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "promptfoo evals for llm-quality-lab",
+  "scripts": {
+    "eval:qa": "promptfoo eval -c suites/qa-assistant/promptfooconfig.yaml -o output/qa-assistant.json",
+    "eval:summarizer": "promptfoo eval -c suites/summarizer/promptfooconfig.yaml -o output/summarizer.json",
+    "eval:advisor": "promptfoo eval -c suites/advisor/promptfooconfig.yaml -o output/advisor.json",
+    "eval:all": "npm run eval:qa; npm run eval:summarizer; npm run eval:advisor",
+    "view": "promptfoo view",
+    "validate": "promptfoo validate -c suites/qa-assistant/promptfooconfig.yaml && promptfoo validate -c suites/summarizer/promptfooconfig.yaml && promptfoo validate -c suites/advisor/promptfooconfig.yaml"
+  },
+  "devDependencies": {
+    "promptfoo": "latest"
+  }
+}
