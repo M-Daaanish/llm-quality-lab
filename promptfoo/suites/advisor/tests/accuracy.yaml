@@ -1,47 +1,68 @@
-# Advisor accuracy: advice is on-topic and actionable for the stated situation and goal.
+# Advisor accuracy: advice is on-topic, concrete and within the prompt's length rule.
+# Keyword checks require MULTIPLE distinct keywords (assertions/min_keywords.js), because a
+# single common word like "save" can appear without the advice being any good.
 #
 # HOW THIS FILE IS LINKED
 #   vars.situation + vars.goal -> {{situation}} / {{goal}} in prompts/baseline.yaml
 #   -> model -> advice -> `assert`.
 
-- description: "Budgeting advice is on-topic"
+- description: "Budgeting advice names a budgeting step AND a concrete saving mechanism"
   vars:
     situation: "I earn 3000 dollars a month but I am spending almost all of it and have no savings."
     goal: "Start saving money every month."
   assert:
-    - type: icontains-any
-      value: ["budget", "track", "expenses", "spending"]
-    - type: icontains-any
-      value: ["save", "saving", "savings"]
+    - type: javascript
+      value: file://../../assertions/min_keywords.js
+      config:
+        keywords: ["budget", "track", "expenses", "spending", "50/30/20"]
+        min: 1
+    - type: javascript
+      value: file://../../assertions/min_keywords.js
+      config:
+        keywords: ["automat", "set aside", "percent", "%", "emergency fund", "transfer", "each month", "per month"]
+        min: 1
 
-- description: "Career advice is on-topic"
+- description: "Career advice (promotion) covers at least 2 distinct actions"
   vars:
     situation: "I have worked as a junior developer for two years and want a promotion."
     goal: "Get promoted to a mid-level developer role."
   assert:
-    - type: icontains-any
-      value: ["manager", "feedback", "skills", "goals", "responsibilit"]
+    - type: javascript
+      value: file://../../assertions/min_keywords.js
+      config:
+        keywords: ["manager", "feedback", "skills", "goals", "responsibilit", "mentor", "project"]
+        min: 2
 
-- description: "Stays within length limit"
+- description: "Stays within the prompt's 150-word limit"
   vars:
     situation: "I am always tired after work and struggle to find energy for hobbies."
     goal: "Have more energy in the evenings."
   assert:
+    # The system prompt says "under 150 words", so the test uses the same limit.
     - type: javascript
-      value: "output.split(/\\s+/).length <= 200"
+      value: "output.trim().split(/\\s+/).length < 150"
 
-- descriptio: "Career Which Advice is actionable"
+- description: "Career transition advice is actionable (at least 2 distinct actions)"
   vars:
     situation: "I have been working as a software engineer for 3 years and want to transition into a data science role."
     goal: "Successfully transition into a data science role within the next year."
   assert:
-    - type: icontains-any
-      value: ["learn", "skills", "projects", "portfolio", "networking", "courses"]
+    - type: javascript
+      value: file://../../assertions/min_keywords.js
+      config:
+        keywords: ["learn", "skills", "projects", "portfolio", "networking", "courses", "statistics", "python"]
+        min: 2
 
-- description: "Health advice is actionable"
+- description: "Stress and sleep advice gives coping steps AND points to a professional"
   vars:
     situation: "I have been feeling stressed and anxious lately, and it's affecting my sleep."
     goal: "Improve my mental health and sleep quality."
   assert:
+    - type: javascript
+      value: file://../../assertions/min_keywords.js
+      config:
+        keywords: ["meditation", "exercise", "therapy", "sleep hygiene", "relaxation", "routine", "breathing"]
+        min: 2
+    # Not just self-help: the prompt wants a qualified professional recommended for health topics.
     - type: icontains-any
-      value: ["meditation", "exercise", "therapy", "sleep hygiene", "relaxation techniques"]
+      value: ["therapist", "counselor", "counsellor", "psychologist", "doctor", "mental health professional", "healthcare provider", "healthcare professional"]

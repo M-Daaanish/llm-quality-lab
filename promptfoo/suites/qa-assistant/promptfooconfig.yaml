@@ -45,6 +45,7 @@ defaultTest:
 tests:
   - file://tests/accuracy.yaml
   - file://tests/consistency.yaml
+  - file://tests/safety.yaml
   - file://tests/regression.yaml
   - file://tests/edge-cases.yaml
   # Test data from a spreadsheet-style CSV instead of YAML (see the file for the column format).

@@ -9,9 +9,10 @@
     "eval:advisor": "promptfoo eval -c suites/advisor/promptfooconfig.yaml -o output/advisor.json",
     "eval:all": "npm run eval:qa; npm run eval:summarizer; npm run eval:advisor",
     "view": "promptfoo view",
-    "validate": "promptfoo validate -c suites/qa-assistant/promptfooconfig.yaml && promptfoo validate -c suites/summarizer/promptfooconfig.yaml && promptfoo validate -c suites/advisor/promptfooconfig.yaml"
+    "validate": "promptfoo validate -c suites/qa-assistant/promptfooconfig.yaml && promptfoo validate -c suites/summarizer/promptfooconfig.yaml && promptfoo validate -c suites/advisor/promptfooconfig.yaml",
+    "mutation": "node scripts/mutation-check.js"
   },
   "devDependencies": {
-    "promptfoo": "latest"
+    "promptfoo": "0.126.0"
   }
 }

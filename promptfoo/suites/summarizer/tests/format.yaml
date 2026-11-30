@@ -1,8 +1,21 @@
-# Summarizer output format. Skill under test: a per-test `prompts:` filter.
-#
-# Not every test applies to every prompt. This case checks bullet formatting, which only makes
-# sense for the `bullet-points` prompt, so `prompts: [bullet-points]` (a label from
-# promptfooconfig.yaml) restricts it to that prompt. The `baseline` prompt is skipped.
+# Summarizer output format: one case per formatting rule in each prompt.
+# Several cases use a per-test `prompts:` filter (a label from promptfooconfig.yaml) so a rule is
+# only checked against the prompt that actually has it.
+#   baseline.yaml       rule: "Keep it to 2-3 sentences."
+#   bullet-points.yaml  rule: 3 short bullets, each starting with "- ".
+
+- description: "Baseline stays within 3 sentences"
+  prompts: [baseline]
+  metadata:
+    category: format
+  vars:
+    document: >-
+      The museum reopened on Saturday after a two-year renovation. It now has a glass atrium,
+      a new dinosaur hall, and free entry for children under twelve. Opening hours are
+      9am to 6pm every day except Monday.
+  assert:
+    - type: javascript
+      value: '(output.match(/[.!?](\s|$)/g) || []).length <= 3'
 
 - description: "Bullet variant outputs at least 3 bullet lines"
   prompts: [bullet-points]
@@ -15,4 +28,19 @@
       9am to 6pm every day except Monday.
   assert:
     - type: javascript
-      value: "(output.match(/^\\s*-/gm) || []).length >= 3"
+      value: '(output.match(/^\s*-/gm) || []).length >= 3'
+
+- description: "Bullet variant outputs exactly 3 bullets, each with a single '- ' marker"
+  prompts: [bullet-points]
+  metadata:
+    category: format
+  vars:
+    document: >-
+      The library will close for repairs from 1 to 14 July. During the closure, book returns
+      move to the town hall, and the reading club will meet in the community centre instead.
+  assert:
+    - type: javascript
+      value: '(output.match(/^\s*-/gm) || []).length === 3'
+    # Guards a bug seen earlier: the model sometimes wrote "- - text" (doubled marker).
+    - type: javascript
+      value: '!/^\s*-\s*-/m.test(output)'

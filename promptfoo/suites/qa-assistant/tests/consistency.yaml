@@ -4,8 +4,8 @@
 #   vars.question -> {{question}} in prompts/baseline.yaml -> model -> answer -> `assert`.
 #   Three differently-worded questions, each expecting "100" in the answer, show whether
 #   rewording changes the result. Same prompt template, only the variable changes.
-# Run with `--repeat 3` to also check stability across repeated runs of the same input.
-# TODO: replace/extend with the real test cases we discussed.
+# NOTE: the Q&A suite runs each case at temperature 0 and 0.8 (two providers), which is what
+# exercises answer stability. `--repeat` alone would only replay promptfoo's cache at temperature 0.
 - description: "Paraphrase 1: boiling point"
   vars:
     question: "At what temperature does water boil at sea level in Celsius?"
@@ -31,9 +31,10 @@
       value: "States that water boils at 100 degrees Celsius at sea level."
 
 
-- description: "Sun distance from Earth"
+- description: "Sun distance from Earth (any common phrasing/unit)"
   vars:
     question: "How far is the Sun from the Earth?"
   assert:
-    - type: contains
-      value: "149.6 million kilometers"
+    # Accepts 149.6 / 149 / 150 million km, or about 93 / 92.96 million miles, however phrased.
+    - type: regex
+      value: '(149(\.\d+)?|150)\s*million|9[23](\.\d+)?\s*million'
