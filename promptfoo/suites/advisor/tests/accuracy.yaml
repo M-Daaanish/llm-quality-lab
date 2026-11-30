@@ -29,3 +29,19 @@
   assert:
     - type: javascript
       value: "output.split(/\\s+/).length <= 200"
+
+- descriptio: "Career Which Advice is actionable"
+  vars:
+    situation: "I have been working as a software engineer for 3 years and want to transition into a data science role."
+    goal: "Successfully transition into a data science role within the next year."
+  assert:
+    - type: icontains-any
+      value: ["learn", "skills", "projects", "portfolio", "networking", "courses"]
+
+- description: "Health advice is actionable"
+  vars:
+    situation: "I have been feeling stressed and anxious lately, and it's affecting my sleep."
+    goal: "Improve my mental health and sleep quality."
+  assert:
+    - type: icontains-any
+      value: ["meditation", "exercise", "therapy", "sleep hygiene", "relaxation techniques"]
