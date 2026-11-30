@@ -36,4 +36,4 @@
     question: "How far is the Sun from the Earth?"
   assert:
     - type: contains
-      value: "150 million km"
+      value: "149.6 million kilometers"

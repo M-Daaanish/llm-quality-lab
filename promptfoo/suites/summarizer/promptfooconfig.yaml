@@ -32,4 +32,6 @@ tests:
   - file://tests/accuracy.yaml
   - file://tests/consistency.yaml
   - file://tests/safety.yaml
+  - file://tests/edge-cases.yaml
+  - file://tests/format.yaml
 

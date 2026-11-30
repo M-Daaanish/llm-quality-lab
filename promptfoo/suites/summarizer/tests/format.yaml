@@ -1,0 +1,18 @@
+# Summarizer output format. Skill under test: a per-test `prompts:` filter.
+#
+# Not every test applies to every prompt. This case checks bullet formatting, which only makes
+# sense for the `bullet-points` prompt, so `prompts: [bullet-points]` (a label from
+# promptfooconfig.yaml) restricts it to that prompt. The `baseline` prompt is skipped.
+
+- description: "Bullet variant outputs at least 3 bullet lines"
+  prompts: [bullet-points]
+  metadata:
+    category: format
+  vars:
+    document: >-
+      The museum reopened on Saturday after a two-year renovation. It now has a glass atrium,
+      a new dinosaur hall, and free entry for children under twelve. Opening hours are
+      9am to 6pm every day except Monday.
+  assert:
+    - type: javascript
+      value: "(output.match(/^\\s*-/gm) || []).length >= 3"

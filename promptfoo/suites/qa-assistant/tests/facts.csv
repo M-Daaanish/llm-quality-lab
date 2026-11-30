@@ -1,0 +1,3 @@
+__description,question,__expected,__metadata:category
+Chemical symbol for gold,What is the chemical symbol for gold?,contains:Au,csv
+Days in a leap year,How many days are in a leap year?,contains:366,csv
