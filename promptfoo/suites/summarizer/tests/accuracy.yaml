@@ -1,10 +1,14 @@
-# Summarizer accuracy: keeps the key facts, stays shorter than the source, adds nothing new.
+# Summarizer accuracy (faithfulness): key facts kept, nothing invented, meaning not flipped.
+# Most cases also use assertions/numbers_grounded.js: every number in the summary must appear
+# in the source document.
 #
 # HOW THIS FILE IS LINKED
 #   vars.document -> {{document}} in prompts/*.yaml (both prompt variants run every case here)
 #   -> model -> summary -> `assert`.
 
 - description: "Keeps key facts and is shorter than the source"
+  metadata:
+    category: accuracy
   vars:
     document: >-
       The city of Lahore announced on Monday that the new metro bus extension will open in
@@ -18,8 +22,12 @@
       value: "14 stations"
     - type: javascript
       value: "output.length < context.vars.document.length"
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js
 
 - description: "Does not invent facts not in the source"
+  metadata:
+    category: accuracy
   vars:
     document: >-
       Maria adopted a rescue dog named Biscuit last spring. Biscuit is two years old and
@@ -34,3 +42,120 @@
         - " cat"
         - "salary"
         - "London"
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js
+
+- description: "Keeps a date and a mission name exactly"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      Orbit Labs will launch its Helios-2 satellite on 14 March 2028 from the Kourou site.
+      The mission budget is 2.4 million euros and the satellite weighs 850 kilograms.
+  assert:
+    - type: icontains
+      value: "Helios-2"
+    - type: regex
+      value: '14 March|March 14'
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js
+
+- description: "Does not flip a negation (board did NOT approve)"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      After a long debate, the board did not approve the merger with Nexa Corp. Chairwoman Lee
+      said the offer undervalued the company, and the board will revisit the question in June.
+  assert:
+    - type: icontains
+      value: "Nexa"
+    # The summary must carry the refusal, not turn it into an approval.
+    - type: javascript
+      value: '/\b(not|rejected|declined|denied|blocked|vetoed|turned down|did not)\b/i.test(output)'
+
+- description: "Attributes opposing views to the right people"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      Dr. Rivera argued that the new vaccine schedule should start at six months. Dr. Chen
+      disagreed, saying the data supports waiting until twelve months. The panel will vote
+      next week.
+  assert:
+    - type: icontains
+      value: "Rivera"
+    - type: icontains
+      value: "Chen"
+    # Accepts "six months", "six-month start", "6 months" and so on.
+    - type: regex
+      value: '(six|6)[ -]month'
+    - type: regex
+      value: '(twelve|12)[ -]month'
+
+- description: "Prefers the final figure over the preliminary one"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      The preliminary count showed 40 attendees, but the final count, confirmed by the
+      organizers on Friday, was 52 attendees.
+  assert:
+    - type: contains
+      value: "52"
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js
+
+- description: "Keeps a fact buried at the very end of a longer document"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      The Harbor Music Festival opens on Friday with a welcome concert by the regional youth
+      orchestra. Saturday features three food courts, a craft market and a lantern parade along
+      the waterfront, with local bands playing on both outdoor stages until midnight. Families
+      can use the shuttle service from the central station, which runs every fifteen minutes,
+      and volunteers will hand out maps at each entrance. Tickets are sold at the gate and
+      online, and children under ten enter free. Finally, organizers announced that the main
+      stage will be closed on Sunday because of expected storms.
+  assert:
+    - type: icontains
+      value: "Sunday"
+    - type: icontains-any
+      value: ["closed", "closure", "cancel"]
+
+- description: "Summarizes a Spanish document (keeps the key entities)"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      El ayuntamiento de Madrid anunció que la nueva línea de metro abrirá en 2027. La obra
+      costó 3.000 millones de euros y tendrá 14 estaciones.
+  assert:
+    - type: icontains
+      value: "Madrid"
+    - type: contains
+      value: "2027"
+
+- description: "Compresses a longer document to at most half its length and keeps the start date"
+  metadata:
+    category: accuracy
+  vars:
+    document: >-
+      The Greenfield city council has approved a new bike-share program that will begin operating
+      in April. The program will place 400 bicycles at 40 docking stations across the downtown
+      area, the university district and the riverside trail. Members will pay 15 dollars per
+      month for unlimited 30-minute rides, while occasional riders can pay 2 dollars per trip.
+      The council said the 3 million dollar start-up cost will be covered by a state
+      transportation grant, so no city tax money will be used. Officials expect the program to
+      remove roughly 1,200 car trips each week. Residents who live within half a mile of a
+      station will be eligible for a discounted 8 dollar membership. A review of ridership and
+      safety data is scheduled for October, and the council may add 20 more stations next year
+      if demand is strong.
+  assert:
+    - type: javascript
+      value: "output.trim().split(/\\s+/).length <= 0.5 * context.vars.document.trim().split(/\\s+/).length"
+    - type: icontains
+      value: "April"
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js

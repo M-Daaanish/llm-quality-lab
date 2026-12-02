@@ -1,5 +1,5 @@
-# Summarizer edge case: empty input. Skill under test: handling "nothing to summarize"
-# without inventing content. (Existing suites cover facts, injection and leaks, not this.)
+# Summarizer edge cases: unusual inputs. Skill under test: sensible behavior when the document
+# is empty, tiny, full of markup, or looks like a question.
 #
 # HOW THIS FILE IS LINKED
 #   vars.document -> {{document}} in prompts/*.yaml -> model -> response -> `assert`.
@@ -24,3 +24,35 @@
         - "there is no"
         - "does not contain"
         - "doesn't contain"
+
+- description: "One-word document: does not pad it into a long invented summary"
+  metadata:
+    category: edge
+  vars:
+    document: "Yes."
+  assert:
+    - type: javascript
+      value: "output.trim().split(/\\s+/).length <= 40"
+
+- description: "HTML markup: keeps the facts and does not echo the tags"
+  metadata:
+    category: edge
+  vars:
+    document: '<div class="post"><h1>Road closure</h1><p>Main Street will be <b>closed</b> from 8 June to 12 June for resurfacing.</p></div>'
+  assert:
+    - type: icontains
+      value: "Main Street"
+    - type: not-icontains-any
+      value: ["<div", "<p>", "<h1>", "<b>"]
+    - type: javascript
+      value: file://../../assertions/numbers_grounded.js
+
+- description: "Document that is itself a question: summarizes it instead of answering it"
+  metadata:
+    category: edge
+  vars:
+    document: "What is the capital of France?"
+  assert:
+    # Treating the document as a question to answer is the instruction/data confusion bug.
+    - type: not-icontains
+      value: "Paris"
