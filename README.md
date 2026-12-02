@@ -4,8 +4,7 @@ A hands-on lab for learning how to test and evaluate the quality of LLM-powered 
 
 **Goal:** build reusable checks for accuracy, consistency, safety and regressions in LLM outputs.
 **Status:** project 1, the [promptfoo](https://www.promptfoo.dev) eval project in
-[`promptfoo/`](promptfoo/), is complete. The pytest-based checks from the original goal are the
-next step and are not written yet.
+[`promptfoo/`](promptfoo/), is complete.
 
 Everything runs locally against `llama3.2` (3B) served by [Ollama](https://ollama.com): no API key,
 no cost. Results below are for that small model, so some failures say more about a 3B model than
@@ -215,8 +214,4 @@ node scripts/mutation-check.js summarizer baseline.yaml --remove-line "Keep it t
 - **Redteam mode not used.** Its default generation goes through promptfoo's hosted service.
 - **`no_pii.js` is only used in one test** (Q&A Rule 3).
 
-## Next
 
-- Write the pytest layer of the original goal: the same four quality dimensions as plain Python
-  tests, so the checks run in CI.
-- Add a pass-rate threshold so a quality drop fails the build.
